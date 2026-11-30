@@ -1,12 +1,20 @@
 {
-  "name": "my-facebook-chatbot",
+  "name": "tanphat-watch-earn",
   "version": "1.0.0",
-  "description": "Facebook Messenger chatbot",
+  "private": true,
+  "description": "Watch-and-earn rewards website",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "pg": "^8.13.1",
+    "bcryptjs": "^2.4.3",
+    "helmet": "^8.0.0",
+    "express-rate-limit": "^7.5.0"
   }
 }
