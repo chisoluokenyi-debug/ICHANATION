@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: tanphat-watch-earn
+    runtime: node
+    plan: free
+    region: frankfurt
+    repo: https://github.com/chisoluokenyi-debug/ICHANATION
+    branch: watch-and-earn-platform
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    domains:
+      - cp.tanphat.shop
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
