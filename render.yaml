@@ -10,14 +10,22 @@ services:
     startCommand: npm start
     healthCheckPath: /health
     autoDeployTrigger: commit
-    domains:
-      - cp.tanphat.shop
     envVars:
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: tanphat-watch-db
+          property: connectionString
       - key: SESSION_SECRET
         generateValue: true
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
+
+databases:
+  - name: tanphat-watch-db
+    databaseName: tanphat_watch
+    user: tanphat_watch_user
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: 18
