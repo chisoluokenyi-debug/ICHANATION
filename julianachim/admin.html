@@ -18,7 +18,7 @@
 <section class="panel" id="inventory" style="margin-top:20px"><h2>Products & prices</h2><p class="muted" id="count">0 products</p><div id="products" class="products"></div></section>
 </main></div>
 <script>
-const KEY='julianachim_products_v1';let items=JSON.parse(localStorage.getItem(KEY)||'[]');let photoData='';
+const KEY='julianachim_products_v1';if(localStorage.getItem('julianachim_catalog_v2')!=='ready'){localStorage.removeItem(KEY);localStorage.setItem('julianachim_catalog_v2','ready')}let items=JSON.parse(localStorage.getItem(KEY)||'[]');let photoData='';
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem(KEY,JSON.stringify(items));render()}
 function reset(){ $('productForm').reset();$('editId').value='';$('stock').value=1;photoData='';$('photo').value=''}
