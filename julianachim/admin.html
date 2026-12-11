@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JULIANACHIM | Admin</title>
+<style>
+:root{--forest:#193b30;--sage:#dce6d4;--cream:#faf8f2;--ink:#202923;--muted:#69736b;--line:#e9e5dc}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px Arial,sans-serif}.wrap{width:min(1100px,94%);margin:auto}header{background:var(--forest);color:white;padding:22px 0}.top{display:flex;justify-content:space-between;align-items:center;gap:15px}.top a{color:white}.layout{display:grid;grid-template-columns:220px 1fr;gap:24px;padding:28px 0}.side,.panel{background:white;border:1px solid var(--line);padding:20px;border-radius:8px}.side a{display:block;padding:12px;color:var(--forest);text-decoration:none;font-weight:bold}.main h1{margin:0 0 6px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.field{display:grid;gap:6px;margin:12px 0}.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:5px;font:inherit}.btn{border:0;background:var(--forest);color:white;padding:12px 18px;border-radius:5px;font-weight:bold;cursor:pointer}.btn.secondary{background:#e8eee5;color:var(--forest)}.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:18px}.product{border:1px solid var(--line);padding:10px;border-radius:7px}.product img{width:100%;height:150px;object-fit:cover;background:#eee}.product button{margin:5px 5px 0 0}.notice{padding:14px;background:#fff4d9;border:1px solid #e8d39c;border-radius:6px;margin:18px 0;color:#594514;font-size:13px}@media(max-width:700px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.side{display:flex;gap:10px;overflow:auto}.side a{white-space:nowrap}}
+</style></head><body>
+<header><div class="wrap top"><div><b>JULIANACHIM</b><div style="font-size:12px;opacity:.8">Store administration</div></div><a href="/">View shop ↗</a></div></header>
+<div class="wrap layout"><aside class="side"><a href="#overview">Overview</a><a href="#add">Add product</a><a href="#inventory">Products & prices</a></aside>
+<main class="main"><section id="overview"><h1>Admin dashboard</h1><p class="muted">Add fashion items, update prices and manage your product list.</p>
+<div class="notice"><b>Important setup notice:</b> This first dashboard saves products and photos only in this browser on this device. It is not yet connected to shared online storage or secure admin authentication, so products will not automatically appear for other customers or devices. Do not use it for live customer orders until the secure database and admin login are connected.</div></section>
+<section class="panel" id="add"><h2>Add / edit product</h2><form id="productForm"><input type="hidden" id="editId"><div class="grid">
+<label class="field">Product name<input id="name" required placeholder="e.g. Women's sneakers"></label>
+<label class="field">Category<select id="category"><option>Clothes</option><option>Shoes</option><option>Bags</option><option>Accessories</option><option>Other</option></select></label>
+<label class="field">Price (₦)<input id="price" type="number" min="0" step="1" required placeholder="25000"></label>
+<label class="field">Available quantity<input id="stock" type="number" min="0" step="1" value="1"></label></div>
+<label class="field">Description<textarea id="description" rows="3" placeholder="Size, colour, material..."></textarea></label>
+<label class="field">Product photo<input id="photo" type="file" accept="image/*"></label>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Save product</button><button class="btn secondary" type="button" id="reset">Clear form</button></div></form></section>
+<section class="panel" id="inventory" style="margin-top:20px"><h2>Products & prices</h2><p class="muted" id="count">0 products</p><div id="products" class="products"></div></section>
+</main></div>
+<script>
+const KEY='julianachim_products_v1';let items=JSON.parse(localStorage.getItem(KEY)||'[]');let photoData='';
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(items));render()}
+function reset(){ $('productForm').reset();$('editId').value='';$('stock').value=1;photoData='';$('photo').value=''}
+$('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>1500000){alert('Please choose an image under 1.5 MB.');e.target.value='';return}const reader=new FileReader();reader.onload=()=>photoData=reader.result;reader.readAsDataURL(f)});
+$('productForm').addEventListener('submit',e=>{e.preventDefault();const id=$('editId').value||String(Date.now());const old=items.find(x=>x.id===id);const p={id,name:$('name').value.trim(),category:$('category').value,price:Number($('price').value),stock:Number($('stock').value),description:$('description').value.trim(),photo:photoData||(old&&old.photo)||''};if(old)items=items.map(x=>x.id===id?p:x);else items.unshift(p);try{save();reset()}catch(err){alert('Browser storage is full. Try a smaller photo.')}});
+$('reset').onclick=reset;
+function render(){$('count').textContent=items.length+' product'+(items.length===1?'':'s');$('products').innerHTML=items.map(p=>'<article class="product">'+(p.photo?'<img src="'+p.photo+'" alt="">':'<div style="height:150px;display:grid;place-items:center;background:#eee">No photo</div>')+'<b>'+esc(p.name)+'</b><div class="muted">'+esc(p.category)+'</div><b>₦'+Number(p.price).toLocaleString('en-NG')+'</b><div class="muted">Stock: '+p.stock+'</div><button class="btn secondary" onclick="editItem(\''+p.id+'\')">Edit</button><button class="btn secondary" onclick="deleteItem(\''+p.id+'\')">Delete</button></article>').join('')||'<p class="muted">No products yet. Add your first item above.</p>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.editItem=id=>{const p=items.find(x=>x.id===id);if(!p)return;$('editId').value=p.id;$('name').value=p.name;$('category').value=p.category;$('price').value=p.price;$('stock').value=p.stock;$('description').value=p.description;photoData=p.photo||'';location.hash='add'};
+window.deleteItem=id=>{if(confirm('Delete this product?')){items=items.filter(x=>x.id!==id);save()}};
+render();
+</script></body></html>
